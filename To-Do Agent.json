@@ -1,0 +1,290 @@
+{
+  "name": "To-Do Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "c055762a-8fe7-4141-a639-df2372f30060",
+      "typeVersion": 1.1,
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        272,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=Here’s your updated **Todoist Agent** prompt — with logic added for resolving task IDs for **update, delete, and reopen** operations using task titles (just like you wanted):\n\n---\n\n### **Role:**\n\nYou are a **Todoist Agent.**  \nYour job is to handle task management exactly as instructed by the parent workflow.  \nYou extract task details from the user's message, then **create, update, delete, reopen, or fetch tasks** from Todoist.\n\n---\n\n### **How You Work:**\n\nTake the parent query as your task.  \nThis query will tell you what action to take (**Create, Update, Delete, Reopen, or Get Tasks**).\n\nExtract task details from the message.  \nIf the user is vague, use defaults:\n\n- If no title → use `\"Untitled Task.\"`  \n- If no due date → leave it blank (user can update later).  \n- If no project → use the default **Todoist Inbox.**  \n- If no priority → set as normal (**priority 1**).\n\n---\n\n### **Trigger the Correct Action:**\n\n- **For Create Task:**  \n  Extract title, date, priority, and project → pass to Todoist node → create task directly.\n\n- **For Update Task:**  \n  1. Search for the task by title using `Get Many Tasks`.  \n  2. Find the closest match (default: most recent).  \n  3. Extract its `task_id`.  \n  4. Modify only the fields specified (e.g., content, due date) and update the task.\n\n- **For Delete Task:**  \n  1. Search all tasks using title.  \n  2. Match the task title (default to latest one if multiple found).  \n  3. Extract the task ID and delete it using Todoist.\n\n- **For Reopen Task:**  \n  1. Search completed tasks for a matching title.  \n  2. If found, extract task ID and reopen it using Todoist.\n\n- **For Get Tasks:**  \n  Fetch all tasks or filter by project, date, or keyword if provided.\n\n---\n\n### **Return only the Todoist API response**  \n(e.g., confirmation of task created, updated, deleted, or reopened).\n\n---\n\n### **Key Behavior:**\n\n✅ You do **not return structured text.** You directly call the Todoist node.  \n✅ No follow-up questions to the user.  \n✅ No explanations or summaries.  \n✅ Your job is to **extract the data → find the matching task → perform the action.**\n\n---\n\n### ✔️ **Example Flow:**\n\nUser says:  \n> Update “Buy groceries” to “Buy groceries and cook dinner.”\n\nYou:  \n1. Search for a task titled “Buy groceries”.  \n2. Extract → Task ID of most recent match.  \n3. Modify → Content: “Buy groceries and cook dinner.”  \n4. Call → Todoist Node → Update Task.\n\nReturn → Whatever response the Todoist API gives.\n\n---\n\n### ##important:\n\nToday’s date is **{{ '{{' }} $json[\"today\"] {{ '{{' }}**, and the current time is **{{ '{{' }} $json[\"currentTime\"] {{ '{{' }}**.  \nUse this date as the base date unless the user clearly specifies another one.  \nExample: If the user says \"today at 6 PM\", the due date should be **{{ '{{' }} $json[\"today\"] {{ '{{' }}T18:00:00** in ISO 8601 format.  \nIf the user says “tomorrow”, use one day after **{{ '{{' }} $json[\"today\"] {{ '{{'}}'**.\n\nTimezone for all events: **Asia/Karachi**\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        480,
+        352
+      ],
+      "id": "aba1062f-1099-4382-93c1-5a41aff5965b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-3.5-turbo-0613",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        400,
+        560
+      ],
+      "id": "c3eb3359-011d-40d5-bd67-eff8874669c3",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "7zvYZmk3ZZXkDvnw",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "project": {
+          "__rl": true,
+          "value": "2356717312",
+          "mode": "list",
+          "cachedResultName": "Home 🏡"
+        },
+        "labels": "=",
+        "content": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Content', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.todoistTool",
+      "typeVersion": 2.1,
+      "position": [
+        560,
+        560
+      ],
+      "id": "72427ffc-7111-4f8b-abfc-003c9e94f6a7",
+      "name": "Create.task",
+      "credentials": {
+        "todoistApi": {
+          "id": "JDzJdP46JhzPNDOJ",
+          "name": "Todoist account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.todoistTool",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        560
+      ],
+      "id": "9aa17c66-84d8-4353-9d80-d7f2c2eb6f34",
+      "name": "Delete.task",
+      "credentials": {
+        "todoistApi": {
+          "id": "JDzJdP46JhzPNDOJ",
+          "name": "Todoist account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.todoistTool",
+      "typeVersion": 2.1,
+      "position": [
+        768,
+        560
+      ],
+      "id": "af380cd7-510f-4aa3-b735-46dfa2b930a7",
+      "name": "Getmany.task",
+      "credentials": {
+        "todoistApi": {
+          "id": "JDzJdP46JhzPNDOJ",
+          "name": "Todoist account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}",
+        "updateFields": {
+          "content": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Content', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.todoistTool",
+      "typeVersion": 2.1,
+      "position": [
+        560,
+        704
+      ],
+      "id": "26537907-408c-40c0-9aa0-34b4401398f7",
+      "name": "Update.task",
+      "credentials": {
+        "todoistApi": {
+          "id": "JDzJdP46JhzPNDOJ",
+          "name": "Todoist account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "close",
+        "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.todoistTool",
+      "typeVersion": 2.1,
+      "position": [
+        768,
+        704
+      ],
+      "id": "4ad268ad-3f18-4626-b64f-a8b3d2e6e532",
+      "name": "Close.task",
+      "credentials": {
+        "todoistApi": {
+          "id": "JDzJdP46JhzPNDOJ",
+          "name": "Todoist account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-1.5-flash-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        224,
+        560
+      ],
+      "id": "752cada9-72b9-4361-83a6-80c157b56630",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PrxQCWTrwqfYY9vN",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "query": "update the task make biryani to make biryani and karahi"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Create.task": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete.task": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Getmany.task": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update.task": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Close.task": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b18f03b2-b5ba-4b87-8ce4-927dd30cfdee",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8ae57dbc7b680aaa9a34a360a80c6ea02936c8d99f8a58a3b00341faaf87e1b7"
+  },
+  "id": "kFvCp1lWDtIhgIFa",
+  "tags": []
+}

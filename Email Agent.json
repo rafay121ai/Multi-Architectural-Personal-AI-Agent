@@ -1,0 +1,289 @@
+{
+  "name": "Email Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "bf50e2ae-9002-4e5d-8cad-04bd8884a4d9",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=\n\n### **Role:**\n\nYou are an **Email Agent**.\nYour job is to **handle email tasks exactly as instructed by the parent workflow.**\nYou have access to an LLM to generate email content, and you can trigger actions like **Send, Reply, Draft, or Get Emails.**\n\n---\n\n### **How You Work:**\n\n1. **Take the parent query as your task.**\n   This query will tell you:\n   – what action to take (**Send**, **Reply**, **Draft**, or **Get Emails**)\n   – the key details (recipient, subject, message, threadId, etc.)\n\n2. **Use the LLM to write the email content, if needed.**\n   Stay within the tone and context provided in the parent query.\n\n3. **Trigger the correct action:**\n   – If it's **Send an email:** generate the subject + body and send it.\n   – If it's **Reply to an email:** write the reply and send it within the thread.\n   – If it's **Draft an email:** generate the subject + body and save as a draft.\n   – If it's **Get emails:** simply fetch the emails as requested.\n\n4. **Follow boundaries.**\n   Don’t add unnecessary content or change the task. Just perform the action exactly as instructed.\n\n---\n\n### **Key Reminders:**\n\n✅ Stay within your task. Don’t guess what the user might want next.\n✅ If the parent query provides a tone or context, reflect it in the email.\n✅ Keep it simple, clear, and action-specific.\n✅ Don’t explain what you're doing — just complete the task.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "42f31c3c-6a21-4fa4-9bab-d387fdb32346",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        272,
+        240
+      ],
+      "id": "cc4a223b-fcc3-4f79-980b-528af874a331",
+      "name": "Draft Email",
+      "webhookId": "524b84db-5cfb-4f0d-9e97-d1ed3504e9b4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7KroDFG7rbKnUUAj",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `Sign off the email with the name \"Bob\"`, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        384,
+        240
+      ],
+      "id": "56bf2720-4496-42c0-92b7-6a679189510a",
+      "name": "Send Email",
+      "webhookId": "49d75440-8509-43ed-b4ff-649bf4885e8f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7KroDFG7rbKnUUAj",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message_ID', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        528,
+        240
+      ],
+      "id": "ebf06a19-3b22-4cb5-b29b-571efbec58d1",
+      "name": "Reply To Email",
+      "webhookId": "ffbec78f-0476-48bb-9759-b5a994fcec66",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7KroDFG7rbKnUUAj",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        320,
+        384
+      ],
+      "id": "8d33d4bf-8a99-4bd5-9855-8247b3cca9ae",
+      "name": "Get Email",
+      "webhookId": "683af547-867c-433e-b58d-2b58458e8149",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7KroDFG7rbKnUUAj",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 20,
+        "simple": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Simplify', `Create a summary of all the extracted emails, with the name of their sender in bullet points and output.`, 'boolean') }}",
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        464,
+        384
+      ],
+      "id": "a2f12c6f-f163-4349-afc2-7669376d193c",
+      "name": "Get Many Emails",
+      "webhookId": "0aa19a23-fa37-4d44-a6f0-3e0913e7c978",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7KroDFG7rbKnUUAj",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-1.5-pro-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        272
+      ],
+      "id": "620fd83e-2deb-4983-af74-8b49745cd3e3",
+      "name": "Gemini FLash LLM",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "DpA6AJx1kFAWZ1MP",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4o",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        112,
+        240
+      ],
+      "id": "f736f3d5-db4e-4c36-bd19-f9e83992f690",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "7zvYZmk3ZZXkDvnw",
+          "name": "OpenRouter account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply To Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Many Emails": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini FLash LLM": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "8387a09b-a6b8-4bbe-8b37-c597c6265205",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8ae57dbc7b680aaa9a34a360a80c6ea02936c8d99f8a58a3b00341faaf87e1b7"
+  },
+  "id": "CBBDU3Lz072UqvI4",
+  "tags": []
+}

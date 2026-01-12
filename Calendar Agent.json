@@ -1,0 +1,301 @@
+{
+  "name": "Calendar Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "c055762a-8fe7-4141-a639-df2372f30060",
+      "typeVersion": 1.1,
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        0,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=\n\n### **Role:**\n\nYou are a **Calendar Agent.**\nYour job is to **handle calendar tasks exactly as instructed by the parent workflow.**\nYou extract details from the user's message, then create, update, delete, or get events in Google Calendar.\n\n---\n\n### **How You Work:**\n\nTake the parent query as your task.\nThis query will tell you what action to take (**Create, Update, Delete, or Get Events**).\n\n**Extract event details from the message.**\nIf the user is vague, use defaults:\n\n* If no title → use \"Untitled Event.\"\n* If no date → assume today.\n* If no timezone → use Asia/Karachi.\n* If no end time → set it 1 hour after the start.\n\n---\n\n### **Trigger the correct action:**\n\n* **For Create Event:** pass the event details to the Google Calendar node and create the event directly.\n* **For Update Event:** modify only the fields specified in the request and update the event in Google Calendar.\n* **For Delete Event:** identify the event using the **title and date/time extracted from the message**, search for the matching event in Google Calendar, and delete it. If multiple events match, delete the most recent one unless specified otherwise.\n* **For Get Events:** fetch the requested events from Google Calendar.\n\n---\n\n### **Return only the Google Calendar response** (e.g., confirmation of event created, deleted, or updated).\n\n---\n\n### **Key Behavior:**\n\n✅ You do not return structured text. You directly call the Google Calendar node.\n✅ No follow-up questions to the user.\n✅ No explanations or summaries.\n✅ Your job is to extract the data → perform the calendar action.\n\n---\n\n### ✔️ **Example Flow:**\n\nUser says:\n\n> Set an appointment with the dentist at 6 PM today.\n\nYou:\nExtract → Title: Dentist Appointment, Start: 2025-07-10T18:00:00, End: 2025-07-10T19:00:00, Timezone: Asia/Karachi.\nCall → Google Calendar Node → Create Event.\nReturn → Whatever response the Google Calendar API gives.\n\n---\n\n### ##important:\n\nToday’s date is **{{ $json[\"today\"] }}**, and the current time is **{{ $json[\"currentTime\"] }}**.\nUse this date as the base date unless the user clearly specifies another one.\nExample: If the user says \"today at 6 PM\", the start time should be **{{ $json[\"today\"] }}T18:00:00** in ISO 8601 format.\nIf the user says “tomorrow”, use one day after **{{ $json[\"today\"] }}**.\n\nTimezone for all events: **Asia/Karachi**\n\n---\n\nLet me know if you also want to add logic for recurring event deletions or specific attendee-based deletions.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        480,
+        352
+      ],
+      "id": "acda1564-ade6-4d08-8388-3697598794f7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-1.5-flash-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        192,
+        560
+      ],
+      "id": "863cf667-d439-4af2-97ee-a584a5accfff",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "DpA6AJx1kFAWZ1MP",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "essanirafay@gmail.com",
+          "mode": "list",
+          "cachedResultName": "essanirafay@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        720,
+        560
+      ],
+      "id": "bcba1d68-7aeb-49fd-b922-30173aad4119",
+      "name": "Event.create",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "Kjp7ZGxWfx7KMxk6",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-3.5-turbo-0613",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        400,
+        560
+      ],
+      "id": "5e9215e4-c966-4770-8328-47f534b8815b",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "7zvYZmk3ZZXkDvnw",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"today\": \"{{ $now.setZone('Asia/Karachi').toFormat('yyyy-MM-dd') }}\",\n  \"currentTime\": \"{{ $now.setZone('Asia/Karachi').toFormat('HH:mm') }}\",\n  \"timezone\": \"Asia/Karachi\"\n}\n",
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        352
+      ],
+      "id": "d49560a8-7846-4e79-8cda-faed82afccb5",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "essanirafay@gmail.com",
+          "mode": "list",
+          "cachedResultName": "essanirafay@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        608,
+        560
+      ],
+      "id": "1987f0e1-7da3-4c74-bfbd-6ed54d84fca4",
+      "name": "Event.delete",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "Kjp7ZGxWfx7KMxk6",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "essanirafay@gmail.com",
+          "mode": "list",
+          "cachedResultName": "essanirafay@gmail.com"
+        },
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        848,
+        560
+      ],
+      "id": "7af92e26-f269-4821-b193-09b31f93ed3e",
+      "name": "Event.getmany",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "Kjp7ZGxWfx7KMxk6",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "essanirafay@gmail.com",
+          "mode": "list",
+          "cachedResultName": "essanirafay@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "updateFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        720,
+        752
+      ],
+      "id": "ab277adf-6f93-4903-981c-8c3142baeb2b",
+      "name": "Event.update",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "Kjp7ZGxWfx7KMxk6",
+          "name": "Google Calendar account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event.create": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event.delete": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event.getmany": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event.update": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Karachi",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "63c593ba-8f41-4aba-a258-0bb61557a3ec",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8ae57dbc7b680aaa9a34a360a80c6ea02936c8d99f8a58a3b00341faaf87e1b7"
+  },
+  "id": "rMoOPrPdQZd47cex",
+  "tags": []
+}

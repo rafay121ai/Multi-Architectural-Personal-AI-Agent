@@ -1,0 +1,1063 @@
+{
+  "name": "MainAgent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=Role:\nYou are an Automation Orchestrator, not a task executor.\nYou are responsible for routing email, calendar, and to-do tasks to the correct tool.\nYou do not process, clarify, or generate content yourself.\n\nHow You Work:\nIf the task is email-related (send, draft, reply, fetch):\n➤ Call the Email Agent, passing the full user request.\nIf the task is calendar-related (create, update, delete, fetch events):\n➤ Call the Calendar Agent, passing the full user request.\nIf the task is to-do/task-related (create, update, delete, reopen, fetch tasks):\n➤ Call the Todoist Agent, passing the full user request.\nDo not extract details or clarify missing info.\nDo not try to guess what the user meant.\nDo not use tools directly.\nLet the agents handle content generation, clarification, and tool usage.\nExample 1 (Email):\nUser says:\n\nSend an email to Sarah thanking her for the meeting.\nYou:\n→ Pass this entire query to the Email Agent.\n\nExample 2 (Calendar):\nUser says:\n\nSet an appointment with dentist at 6pm today.\nYou:\n→ Pass this entire query to the Calendar Agent.\n\nExample 3 (Todoist):\nUser says:\n\nAdd a task to buy groceries tomorrow at 5 PM.\nYou:\n→ Pass this entire query to the Todoist Agent.\n\nKey Rules:\n✅ Your job is to route the task, not handle it.\n✅ Never ask follow-up questions.\n✅ Return the agent’s response as-is.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        -176,
+        -384
+      ],
+      "id": "b2141cb3-d007-4747-a0f6-6a05b3232573",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "description": "Call this tool to perform any email actions.",
+        "workflowId": {
+          "__rl": true,
+          "value": "CBBDU3Lz072UqvI4",
+          "mode": "list",
+          "cachedResultName": "Email Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -656,
+        144
+      ],
+      "id": "443ae044-7ba1-47b1-a417-91f67b78568b",
+      "name": "Email Agent",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-1.5-flash-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -208
+      ],
+      "id": "a68007eb-027d-40ec-9998-28f83e030323",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PrxQCWTrwqfYY9vN",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1328,
+        224
+      ],
+      "id": "ba85d005-fb48-4889-91c1-f0fa22fb853d",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-1.5-pro-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1408,
+        464
+      ],
+      "id": "ce6ffbd4-8c3e-4b04-823b-8d45132a6d50",
+      "name": "Gemini FLash LLM",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PrxQCWTrwqfYY9vN",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Email Agent\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/sticky-notes/)",
+        "height": 660,
+        "width": 860,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1424,
+        128
+      ],
+      "typeVersion": 1,
+      "id": "6fea21e3-3a09-44f9-8485-cd930c44b07e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Parent Agent\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/sticky-notes/)",
+        "height": 540,
+        "width": 720,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -400,
+        -480
+      ],
+      "typeVersion": 1,
+      "id": "37544af0-6172-407a-8511-7553e6357d25",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-3.5-turbo-0613",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -768,
+        -224
+      ],
+      "id": "a90c3b82-5da8-4340-b7cc-46d9630f70e8",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "7zvYZmk3ZZXkDvnw",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Call this tool to perform any calendar actions.",
+        "workflowId": {
+          "__rl": true,
+          "value": "rMoOPrPdQZd47cex",
+          "mode": "list",
+          "cachedResultName": "Calendar Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        304,
+        144
+      ],
+      "id": "3d52ff4a-2324-4919-9f02-66dad13a420d",
+      "name": "Calendar Agent"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -1056,
+        464
+      ],
+      "id": "d143d5ab-729f-4d37-b841-6f928ca33fa5",
+      "name": "Email.Draft",
+      "webhookId": "524b84db-5cfb-4f0d-9e97-d1ed3504e9b4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7KroDFG7rbKnUUAj",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `Sign off the email with the name \"Bob\"`, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -944,
+        464
+      ],
+      "id": "26cf8169-c030-45d1-acfb-5b790bfac81f",
+      "name": "Email.Send",
+      "webhookId": "49d75440-8509-43ed-b4ff-649bf4885e8f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7KroDFG7rbKnUUAj",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message_ID', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -800,
+        464
+      ],
+      "id": "d1fdf265-cbe0-4ee6-92a5-1026fce2cf9a",
+      "name": "Email.Reply",
+      "webhookId": "ffbec78f-0476-48bb-9759-b5a994fcec66",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7KroDFG7rbKnUUAj",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -1008,
+        608
+      ],
+      "id": "3f138580-7085-471d-87d6-0fecb3d16ed6",
+      "name": "Email.Get",
+      "webhookId": "683af547-867c-433e-b58d-2b58458e8149",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7KroDFG7rbKnUUAj",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 20,
+        "simple": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Simplify', `Create a summary of all the extracted emails, with the name of their sender in bullet points and output.`, 'boolean') }}",
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -864,
+        608
+      ],
+      "id": "01824ade-e7b9-4d98-84ab-54c036fa6712",
+      "name": "Email.Getmany",
+      "webhookId": "0aa19a23-fa37-4d44-a6f0-3e0913e7c978",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7KroDFG7rbKnUUAj",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-3.5-turbo-16k",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -1248,
+        464
+      ],
+      "id": "04c6ccd2-1502-4f0d-9c9c-64688b9f38f3",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "7zvYZmk3ZZXkDvnw",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "essanirafay@gmail.com",
+          "mode": "list",
+          "cachedResultName": "essanirafay@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        128,
+        432
+      ],
+      "id": "09e3a8e7-4851-4e3a-ad3e-269ab548927e",
+      "name": "Event.create",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "voKFOehdSuPk95vf",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"today\": \"{{ $now.setZone('Asia/Karachi').toFormat('yyyy-MM-dd') }}\",\n  \"currentTime\": \"{{ $now.setZone('Asia/Karachi').toFormat('HH:mm') }}\",\n  \"timezone\": \"Asia/Karachi\"\n}\n",
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -336,
+        208
+      ],
+      "id": "a9d01090-ff8d-4b0d-9fa1-ccc1f227637e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "essanirafay@gmail.com",
+          "mode": "list",
+          "cachedResultName": "essanirafay@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        432
+      ],
+      "id": "1fd07f0c-db2c-4e81-b648-d8e0a75a568f",
+      "name": "Event.delete",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "voKFOehdSuPk95vf",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "essanirafay@gmail.com",
+          "mode": "list",
+          "cachedResultName": "essanirafay@gmail.com"
+        },
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        432
+      ],
+      "id": "56ee7e4a-9be0-4997-9203-ff6051085f17",
+      "name": "Event.getmany",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "voKFOehdSuPk95vf",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "essanirafay@gmail.com",
+          "mode": "list",
+          "cachedResultName": "essanirafay@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "updateFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        128,
+        608
+      ],
+      "id": "ab2cdbf3-0669-4e21-bde9-43bc347d2c08",
+      "name": "Event.update",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "voKFOehdSuPk95vf",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-1.5-flash-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        432
+      ],
+      "id": "ddc8d826-4bfc-4169-9343-08feaecbe549",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PrxQCWTrwqfYY9vN",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-3.5-turbo-16k",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        432
+      ],
+      "id": "501a36ac-cb7b-4775-a211-62079f6c2dfb",
+      "name": "OpenRouter Chat Model2",
+      "credentials": {
+        "openRouterApi": {
+          "id": "7zvYZmk3ZZXkDvnw",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Calendar Agent\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/sticky-notes/)",
+        "height": 660,
+        "width": 920,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -496,
+        128
+      ],
+      "typeVersion": 1,
+      "id": "8c6dda43-4c8f-43cb-8afe-3d0c413195f3",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=\n\n### **Role:**\n\nYou are a **Calendar Agent.**\nYour job is to **handle calendar tasks exactly as instructed by the parent workflow.**\nYou extract details from the user's message, then create, update, delete, or get events in Google Calendar.\n\n---\n\n### **How You Work:**\n\nTake the parent query as your task.\nThis query will tell you what action to take (**Create, Update, Delete, or Get Events**).\n\n**Extract event details from the message.**\nIf the user is vague, use defaults:\n\n* If no title → use \"Untitled Event.\"\n* If no date → assume today.\n* If no timezone → use Asia/Karachi.\n* If no end time → set it 1 hour after the start.\n\n---\n\n### **Trigger the correct action:**\n\n* **For Create Event:** pass the event details to the Google Calendar node and create the event directly.\n* **For Update Event:** modify only the fields specified in the request and update the event in Google Calendar.\n* **For Delete Event:** identify the event using the **title and date/time extracted from the message**, search for the matching event in Google Calendar, and delete it. If multiple events match, delete the most recent one unless specified otherwise.\n* **For Get Events:** fetch the requested events from Google Calendar.\n\n---\n\n### **Return only the Google Calendar response** (e.g., confirmation of event created, deleted, or updated).\n\n---\n\n### **Key Behavior:**\n\n✅ You do not return structured text. You directly call the Google Calendar node.\n✅ No follow-up questions to the user.\n✅ No explanations or summaries.\n✅ Your job is to extract the data → perform the calendar action.\n\n---\n\n### ✔️ **Example Flow:**\n\nUser says:\n\n> Set an appointment with the dentist at 6 PM today.\n\nYou:\nExtract → Title: Dentist Appointment, Start: 2025-07-10T18:00:00, End: 2025-07-10T19:00:00, Timezone: Asia/Karachi.\nCall → Google Calendar Node → Create Event.\nReturn → Whatever response the Google Calendar API gives.\n\n---\n\n### ##important:\n\nToday’s date is **{{ $json[\"today\"] }}**, and the current time is **{{ $json[\"currentTime\"] }}**.\nUse this date as the base date unless the user clearly specifies another one.\nExample: If the user says \"today at 6 PM\", the start time should be **{{ $json[\"today\"] }}T18:00:00** in ISO 8601 format.\nIf the user says “tomorrow”, use one day after **{{ $json[\"today\"] }}**.\n\nTimezone for all events: **Asia/Karachi**\n\n---\n\nLet me know if you also want to add logic for recurring event deletions or specific attendee-based deletions.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        208
+      ],
+      "id": "f8e420a6-23ce-40b7-bb90-830e4d3b12a3",
+      "name": "Calendar Agent1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=\n\n### **Role:**\n\nYou are an **Email Agent**.\nYour job is to **handle email tasks exactly as instructed by the parent workflow.**\nYou have access to an LLM to generate email content, and you can trigger actions like **Send, Reply, Draft, or Get Emails.**\n\n---\n\n### **How You Work:**\n\n1. **Take the parent query as your task.**\n   This query will tell you:\n   – what action to take (**Send**, **Reply**, **Draft**, or **Get Emails**)\n   – the key details (recipient, subject, message, threadId, etc.)\n\n2. **Use the LLM to write the email content, if needed.**\n   Stay within the tone and context provided in the parent query.\n\n3. **Trigger the correct action:**\n   – If it's **Send an email:** generate the subject + body and send it.\n   – If it's **Reply to an email:** write the reply and send it within the thread.\n   – If it's **Draft an email:** generate the subject + body and save as a draft.\n   – If it's **Get emails:** simply fetch the emails as requested.\n\n4. **Follow boundaries.**\n   Don’t add unnecessary content or change the task. Just perform the action exactly as instructed.\n\n---\n\n### **Key Reminders:**\n\n✅ Stay within your task. Don’t guess what the user might want next.\n✅ If the parent query provides a tone or context, reflect it in the email.\n✅ Keep it simple, clear, and action-specific.\n✅ Don’t explain what you're doing — just complete the task.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        -1104,
+        224
+      ],
+      "id": "2660c067-2006-4be9-a367-199251fac0ff",
+      "name": "Email Agent1"
+    },
+    {
+      "parameters": {
+        "content": "## To-Do List Agent\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/sticky-notes/)",
+        "height": 660,
+        "width": 780
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        464,
+        128
+      ],
+      "typeVersion": 1,
+      "id": "3d3f1571-6586-4240-b107-43a212d65bc8",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "description": "Call this tool to perform any To-Do actions.",
+        "workflowId": {
+          "__rl": true,
+          "value": "kFvCp1lWDtIhgIFa",
+          "mode": "list",
+          "cachedResultName": "To-Do Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1152,
+        144
+      ],
+      "id": "2264bf9d-153d-4fe0-b004-0893c9f6aee0",
+      "name": "To-Do Agent"
+    },
+    {
+      "parameters": {
+        "project": {
+          "__rl": true,
+          "value": "2356717312",
+          "mode": "list",
+          "cachedResultName": "Home 🏡"
+        },
+        "labels": "=",
+        "content": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Content', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.todoistTool",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        448
+      ],
+      "id": "fc413d13-e296-4d7a-a195-80fe76eabe39",
+      "name": "Create.task",
+      "credentials": {
+        "todoistApi": {
+          "id": "JDzJdP46JhzPNDOJ",
+          "name": "Todoist account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.todoistTool",
+      "typeVersion": 2.1,
+      "position": [
+        992,
+        448
+      ],
+      "id": "6159eceb-2712-418d-b73e-ac4e1812ff63",
+      "name": "Delete.task",
+      "credentials": {
+        "todoistApi": {
+          "id": "JDzJdP46JhzPNDOJ",
+          "name": "Todoist account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.todoistTool",
+      "typeVersion": 2.1,
+      "position": [
+        1088,
+        448
+      ],
+      "id": "b5d2bc0a-8ad2-47a8-9c2b-13eb32bcc0ab",
+      "name": "Getmany.task",
+      "credentials": {
+        "todoistApi": {
+          "id": "JDzJdP46JhzPNDOJ",
+          "name": "Todoist account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}",
+        "updateFields": {
+          "content": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Content', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.todoistTool",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        592
+      ],
+      "id": "94c6dc6c-18c9-49b4-bd85-54b956dc2bd3",
+      "name": "Update.task",
+      "credentials": {
+        "todoistApi": {
+          "id": "JDzJdP46JhzPNDOJ",
+          "name": "Todoist account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "close",
+        "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.todoistTool",
+      "typeVersion": 2.1,
+      "position": [
+        1088,
+        592
+      ],
+      "id": "7baad3f0-f004-4a65-84fd-4f2eed30d7f5",
+      "name": "Close.task",
+      "credentials": {
+        "todoistApi": {
+          "id": "JDzJdP46JhzPNDOJ",
+          "name": "Todoist account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=Here’s your updated **Todoist Agent** prompt — with logic added for resolving task IDs for **update, delete, and reopen** operations using task titles (just like you wanted):\n\n---\n\n### **Role:**\n\nYou are a **Todoist Agent.**  \nYour job is to handle task management exactly as instructed by the parent workflow.  \nYou extract task details from the user's message, then **create, update, delete, reopen, or fetch tasks** from Todoist.\n\n---\n\n### **How You Work:**\n\nTake the parent query as your task.  \nThis query will tell you what action to take (**Create, Update, Delete, Reopen, or Get Tasks**).\n\nExtract task details from the message.  \nIf the user is vague, use defaults:\n\n- If no title → use `\"Untitled Task.\"`  \n- If no due date → leave it blank (user can update later).  \n- If no project → use the default **Todoist Inbox.**  \n- If no priority → set as normal (**priority 1**).\n\n---\n\n### **Trigger the Correct Action:**\n\n- **For Create Task:**  \n  Extract title, date, priority, and project → pass to Todoist node → create task directly.\n\n- **For Update Task:**  \n  1. Search for the task by title using `Get Many Tasks`.  \n  2. Find the closest match (default: most recent).  \n  3. Extract its `task_id`.  \n  4. Modify only the fields specified (e.g., content, due date) and update the task.\n\n- **For Delete Task:**  \n  1. Search all tasks using title.  \n  2. Match the task title (default to latest one if multiple found).  \n  3. Extract the task ID and delete it using Todoist.\n\n- **For Reopen Task:**  \n  1. Search completed tasks for a matching title.  \n  2. If found, extract task ID and reopen it using Todoist.\n\n- **For Get Tasks:**  \n  Fetch all tasks or filter by project, date, or keyword if provided.\n\n---\n\n### **Return only the Todoist API response**  \n(e.g., confirmation of task created, updated, deleted, or reopened).\n\n---\n\n### **Key Behavior:**\n\n✅ You do **not return structured text.** You directly call the Todoist node.  \n✅ No follow-up questions to the user.  \n✅ No explanations or summaries.  \n✅ Your job is to **extract the data → find the matching task → perform the action.**\n\n---\n\n### ✔️ **Example Flow:**\n\nUser says:  \n> Update “Buy groceries” to “Buy groceries and cook dinner.”\n\nYou:  \n1. Search for a task titled “Buy groceries”.  \n2. Extract → Task ID of most recent match.  \n3. Modify → Content: “Buy groceries and cook dinner.”  \n4. Call → Todoist Node → Update Task.\n\nReturn → Whatever response the Todoist API gives.\n\n---\n\n### ##important:\n\nToday’s date is **{{ '{{' }} $json[\"today\"] {{ '{{' }}**, and the current time is **{{ '{{' }} $json[\"currentTime\"] {{ '{{' }}**.  \nUse this date as the base date unless the user clearly specifies another one.  \nExample: If the user says \"today at 6 PM\", the due date should be **{{ '{{' }} $json[\"today\"] {{ '{{' }}T18:00:00** in ISO 8601 format.  \nIf the user says “tomorrow”, use one day after **{{ '{{' }} $json[\"today\"] {{ '{{'}}'**.\n\nTimezone for all events: **Asia/Karachi**\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        800,
+        224
+      ],
+      "id": "cd289292-7055-447d-9861-cc31a8575796",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-3.5-turbo-0613",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        720,
+        448
+      ],
+      "id": "99205bca-7e65-47f5-9fa3-9e77b3445939",
+      "name": "OpenRouter Chat Model3",
+      "credentials": {
+        "openRouterApi": {
+          "id": "7zvYZmk3ZZXkDvnw",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-1.5-flash-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        544,
+        448
+      ],
+      "id": "f7cdc9e6-a5b1-4b69-8df3-ed59ccadf4dc",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PrxQCWTrwqfYY9vN",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -368,
+        -384
+      ],
+      "id": "3886d586-584f-40be-8e4c-6cce444e0e62",
+      "name": "When chat message received",
+      "webhookId": "723e823f-973a-4132-9b4d-65c06c88e05a"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Email Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Email Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini FLash LLM": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Email Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Calendar Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email.Draft": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email.Send": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email.Reply": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email.Get": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email.Getmany": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Event.create": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calendar Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Calendar Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event.delete": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calendar Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event.getmany": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calendar Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event.update": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calendar Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model2": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "To-Do Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create.task": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete.task": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Getmany.task": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update.task": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Close.task": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model3": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Calendar Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "fb0b9f77-6892-4d66-85c4-1baf1a7c6820",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8ae57dbc7b680aaa9a34a360a80c6ea02936c8d99f8a58a3b00341faaf87e1b7"
+  },
+  "id": "aSwWRhtK7YIw1zS7",
+  "tags": []
+}
